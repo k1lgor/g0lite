@@ -1,0 +1,3 @@
+Run up to {max} independent subtasks in parallel as subagents in the same folder; each gets a fresh agent and shell.
+Each task is {title, prompt, write?}. Set write to the files or folders (ending with /) that subagent may exclusively modify; omit it for read-only. Write scopes must not overlap; overlapping calls are rejected.
+Waits for every task and returns one combined result. Up to {max} subagents run at once (config subagents.max).

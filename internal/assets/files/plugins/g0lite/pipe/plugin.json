@@ -1,0 +1,7 @@
+{
+  "name": "g0lite/pipe",
+  "title": "Pipe",
+  "description": "One steerable turn over JSON lines on stdin and stdout",
+  "version": "0.1.0",
+  "g0lite": ">=0.1"
+}

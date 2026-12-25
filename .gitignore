@@ -1,0 +1,16 @@
+# build output
+/g0lite*
+/g0lite.exe
+/g0*
+/g0.exe
+
+# go-anything scratch and builds
+go/**/build/
+go/.go-anything/
+*.test
+
+# local test state
+tmp/
+
+# personal task list
+TODO.md

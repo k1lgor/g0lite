@@ -1,0 +1,1 @@
+Install the newest g0lite with /update

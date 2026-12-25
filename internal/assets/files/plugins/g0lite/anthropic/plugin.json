@@ -1,0 +1,7 @@
+{
+  "name": "g0lite/anthropic",
+  "title": "Anthropic",
+  "description": "Claude as a provider, over the Messages API of Anthropic",
+  "version": "0.1.0",
+  "g0lite": ">=0.1"
+}

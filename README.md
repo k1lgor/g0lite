@@ -34,12 +34,12 @@ No WSL. No virtualenv. No cgo. No 400 MB Electron app. Just one fast executable 
 
 ## Tiny by the numbers
 
-Measured on Windows 10 22H2 (build 19045) with the real binary (details in **[BENCHMARKS.md](BENCHMARKS.md)**):
+Measured with the **actual v0.1.1 release binaries** and a real model on Windows 10 22H2 and WSL2 Linux (details in **[BENCHMARKS.md](BENCHMARKS.md)**):
 
-- **12.8 MB** single binary — **9.4 MB** with `-ldflags="-s -w"`
-- **~11 MB** working set idle, **~17 MB** while working
-- **~64 MB** total for a parent plus **3 parallel read-only subagents**
-- Shell-heavy memory is PowerShell's (~61 MB each), not g0lite's
+- **8.3 MB** Windows / **7.9 MB** Linux release binary
+- **10.3 MB** Windows / **8.3 MB** Linux resident memory idle
+- **19.8 MB** Windows / **14.6 MB** Linux peak for a real one-word prompt
+- **3 parallel subagents** (each with a shell): **~65 MB** total on Linux; **~298 MB** on Windows where PowerShell instances dominate
 
 ## Inspired by a0lite, powered by go-anything
 

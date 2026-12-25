@@ -73,25 +73,72 @@ jobs:
           tag="$GITHUB_REF_NAME"
           prev=$(git describe --tags --abbrev=0 "${tag}^" 2>/dev/null || true)
           if [ -n "$prev" ]; then
-            git log --pretty='- %s' "${prev}..${tag}" > changes.txt
+            git log --pretty='%s' "${prev}..${tag}" > changes.txt
             echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${tag}" > compare.txt
           else
-            echo "- Initial release." > changes.txt
+            echo "Initial release" > changes.txt
             : > compare.txt
           fi
           TAG="$tag" PREV="$prev" python3 - <<'PY'
-          import os
+          import os, re
           from pathlib import Path
+
+          subjects = [line.strip() for line in Path("changes.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
+          categories = ["Features", "Fixes", "Tests", "CI", "Docs", "Refactoring", "Performance", "Chores", "Other"]
+          groups = {name: [] for name in categories}
+          prefix_map = {
+              "feat": "Features", "feature": "Features", "add": "Features",
+              "fix": "Fixes", "bugfix": "Fixes", "hotfix": "Fixes",
+              "test": "Tests", "tests": "Tests",
+              "ci": "CI",
+              "docs": "Docs", "doc": "Docs",
+              "refactor": "Refactoring", "rename": "Refactoring",
+              "perf": "Performance",
+              "chore": "Chores", "build": "Chores", "deps": "Chores",
+          }
+
+          def classify(subject):
+              text = subject.strip()
+              m = re.match(r"^([A-Za-z]+)(?:\([^)]*\))?!?:\s*(.+)$", text)
+              if m:
+                  kind = m.group(1).lower()
+                  text = m.group(2).strip()
+                  return prefix_map.get(kind, "Other"), text
+              low = text.lower()
+              if re.search(r"\b(fix|fixes|fixed|bug|bugfix|hotfix)\b", low):
+                  return "Fixes", text
+              if re.search(r"\b(test|tests|testing|spec|specs)\b", low):
+                  return "Tests", text
+              if re.search(r"\b(ci|workflow|workflows|release|releases|github|actions)\b", low):
+                  return "CI", text
+              if re.search(r"\b(docs|doc|readme|install|installation|license|benchmark|benchmarks)\b", low):
+                  return "Docs", text
+              if re.search(r"\b(feat|feature|features|add|adds|added|support|implement|implements|new|introduce|initial)\b", low):
+                  return "Features", text
+              if re.search(r"\b(refactor|rename|cleanup|clean)\b", low):
+                  return "Refactoring", text
+              return "Other", text
+
+          for subject in subjects:
+              cat, text = classify(subject)
+              groups[cat].append(text)
+
+          lines = []
+          for cat in categories:
+              if not groups[cat]:
+                  continue
+              if lines:
+                  lines.append("")
+              lines.append(f"### {cat}")
+              lines.append("")
+              for item in groups[cat]:
+                  lines.append(f"- {item}")
+          changes = "\n".join(lines).strip()
+
           tpl = Path(".github/release-notes.md").read_text(encoding="utf-8")
-          tag = os.environ["TAG"]
-          changes = Path("changes.txt").read_text(encoding="utf-8").strip()
           compare = Path("compare.txt").read_text(encoding="utf-8").strip()
-          sums = Path("dist/SHA256SUMS").read_text(encoding="utf-8").strip()
-          body = (tpl.replace("{{TAG}}", tag)
-                     .replace("{{CHANGES}}", changes)
-                     .replace("{{COMPARE}}", compare)
-                     .replace("{{SUMS}}", sums))
-          Path("release-notes.md").write_text(body.strip() + "\n", encoding="utf-8")
+          body = tpl.replace("{{CHANGES}}", changes).replace("{{COMPARE}}", compare).strip() + "\n"
+          Path("release-notes.md").write_text(body, encoding="utf-8")
           PY
           cat release-notes.md
       - name: Publish GitHub release

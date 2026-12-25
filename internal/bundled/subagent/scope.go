@@ -92,20 +92,21 @@ type fileStamp struct {
 }
 
 type workSnapshot struct {
-	ok    bool
-	root  string
-	files map[string]fileStamp
+	ok     bool
+	root   string
+	prefix string // cwd relative to root, slash-separated, no trailing slash
+	files  map[string]fileStamp
 }
 
 // takeSnapshot records the changed/untracked files of the git repository
 // containing cwd and their stamps. Outside git it reports ok=false and the
 // scope check is skipped.
 func takeSnapshot(ctx context.Context, cwd string) workSnapshot {
-	root, paths, ok := gitStatus(ctx, cwd)
+	root, prefix, paths, ok := gitStatus(ctx, cwd)
 	if !ok {
 		return workSnapshot{}
 	}
-	snap := workSnapshot{ok: true, root: root, files: map[string]fileStamp{}}
+	snap := workSnapshot{ok: true, root: root, prefix: prefix, files: map[string]fileStamp{}}
 	for _, p := range paths {
 		abs := filepath.Join(root, filepath.FromSlash(p))
 		if st, err := os.Stat(abs); err == nil && !st.IsDir() {
@@ -117,24 +118,29 @@ func takeSnapshot(ctx context.Context, cwd string) workSnapshot {
 	return snap
 }
 
-func gitStatus(ctx context.Context, cwd string) (string, []string, bool) {
+func gitStatus(ctx context.Context, cwd string) (string, string, []string, bool) {
 	top := exec.CommandContext(ctx, "git", "rev-parse", "--show-toplevel")
 	top.Dir = cwd
 	out, err := top.Output()
 	if err != nil {
-		return "", nil, false
+		return "", "", nil, false
 	}
 	root := strings.TrimSpace(string(out))
 	if root == "" {
-		return "", nil, false
+		return "", "", nil, false
 	}
+	// --show-prefix is relative to the repository root as git resolved it, so
+	// it works even when cwd uses a Windows 8.3 short name.
+	prefixOut, _ := exec.CommandContext(ctx, "git", "rev-parse", "--show-prefix").Output()
+	prefix := strings.TrimSpace(string(prefixOut))
+	prefix = filepath.ToSlash(strings.Trim(prefix, `/\`))
 	cmd := exec.CommandContext(ctx, "git", "status", "--porcelain", "-z", "--untracked-files=all")
 	cmd.Dir = cwd
 	raw, err := cmd.Output()
 	if err != nil {
-		return "", nil, false
+		return "", "", nil, false
 	}
-	return root, parsePorcelainZ(raw), true
+	return root, prefix, parsePorcelainZ(raw), true
 }
 
 func parsePorcelainZ(data []byte) []string {
@@ -162,7 +168,7 @@ func changedOutside(before, after workSnapshot, tasks []taskSpec, cwd string) []
 	if !before.ok || !after.ok {
 		return nil
 	}
-	scopes := repoScopes(before.root, cwd, tasks)
+	scopes := repoScopes(before.prefix, tasks)
 	var changed []string
 	for p, st := range after.files {
 		if old, had := before.files[p]; had && old == st {
@@ -171,29 +177,38 @@ func changedOutside(before, after workSnapshot, tasks []taskSpec, cwd string) []
 		if inScopes(p, scopes) {
 			continue
 		}
-		abs := filepath.Join(after.root, filepath.FromSlash(p))
-		if rel, err := filepath.Rel(cwd, abs); err == nil {
-			p = filepath.ToSlash(rel)
-		}
-		changed = append(changed, p)
+		changed = append(changed, cwdRelative(after.prefix, p))
 	}
 	sort.Strings(changed)
 	return changed
 }
 
-func repoScopes(root, cwd string, tasks []taskSpec) []string {
+func repoScopes(prefix string, tasks []taskSpec) []string {
 	var out []string
 	for _, t := range tasks {
 		for _, s := range t.Scopes {
-			abs := filepath.Join(cwd, filepath.FromSlash(s))
-			if rel, err := filepath.Rel(root, abs); err == nil {
-				out = append(out, filepath.ToSlash(rel))
-			} else {
-				out = append(out, s)
+			p := s
+			if prefix != "" {
+				p = path.Join(prefix, s)
 			}
+			out = append(out, p)
 		}
 	}
 	return out
+}
+
+// cwdRelative turns a repository-root path into a cwd-relative display path.
+func cwdRelative(prefix, p string) string {
+	if prefix == "" {
+		return p
+	}
+	if p == prefix {
+		return "."
+	}
+	if strings.HasPrefix(p, prefix+"/") {
+		return strings.TrimPrefix(p, prefix+"/")
+	}
+	return p
 }
 
 func inScopes(p string, scopes []string) bool {

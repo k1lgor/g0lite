@@ -116,7 +116,15 @@ func RejectSymlinkAndOwnership(path string) error {
 	if err != nil {
 		return err
 	}
-	if owner == nil || !owner.Equals(tu.User.Sid) {
+	trusted := owner != nil && owner.Equals(tu.User.Sid)
+	if !trusted && owner != nil {
+		// Elevated tokens create files owned by BUILTIN\Administrators even
+		// though the token user is the logged-in account.
+		if admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid); err == nil {
+			trusted = owner.Equals(admins)
+		}
+	}
+	if !trusted {
 		return fmt.Errorf("Unsafe session path: %s", path)
 	}
 	return nil

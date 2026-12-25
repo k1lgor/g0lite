@@ -3,7 +3,23 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'internal/assets/**'
+      - 'install.sh'
+      - 'install.ps1'
+      - '.github/workflows/ci.yml'
   pull_request:
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'internal/assets/**'
+      - 'install.sh'
+      - 'install.ps1'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read

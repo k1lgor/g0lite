@@ -73,7 +73,10 @@ func TestWindowsFolderLocationAndACL(t *testing.T) {
 		t.Fatalf("GetTokenUser: %v", err)
 	}
 	sid := tu.User.Sid.String()
-	if !strings.Contains(sddl, sid) {
+	// Windows SDDL abbreviates the built-in local Administrator account
+	// (RID 500) as "LA" instead of writing the full SID.
+	named := strings.Contains(sddl, sid) || (strings.HasSuffix(sid, "-500") && strings.Contains(sddl, ";LA)"))
+	if !named {
 		t.Fatalf("folder ACL does not name current user %s: %s", sid, sddl)
 	}
 	for _, bad := range []string{";;;WD)", ";;;AU)", ";;;BU)"} {

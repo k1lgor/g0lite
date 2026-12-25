@@ -96,7 +96,7 @@ Want to build from source or cross-compile? See **[INSTALL.md](INSTALL.md)** —
 
 ## Status
 
-**g0lite v0.1.0** — all bundled extensions and 13 bundled plugins are implemented and compiled in. Linux and native Windows are verified end to end with real PTY/ConPTY shells; macOS builds on the same POSIX PTY code. Full verification details live in [ARCHITECTURE.md](ARCHITECTURE.md).
+**g0lite v0.1.1** — all bundled extensions and 13 bundled plugins are implemented and compiled in. Linux and native Windows are verified end to end with real PTY/ConPTY shells; macOS builds on the same POSIX PTY code. Full verification details live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 

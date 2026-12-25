@@ -188,7 +188,7 @@ func TestScanReportAndTokenFlow(t *testing.T) {
 		rows[0].Error != "" || rows[0].Depth != 0 {
 		t.Errorf("row 0 = %+v", rows[0])
 	}
-	if !reflect.DeepEqual(rows[0].Warnings, []string{"needs g0lite >=99, this is 0.1.0"}) {
+	if !reflect.DeepEqual(rows[0].Warnings, []string{"needs g0lite >=99, this is 0.1.1"}) {
 		t.Errorf("row 0 warnings = %v", rows[0].Warnings)
 	}
 	wantErr := "GitHub answered 404 for jack/library: no such repository or plugin.json, or it needs a token: GITHUB_TOKEN"
@@ -197,7 +197,7 @@ func TestScanReportAndTokenFlow(t *testing.T) {
 	}
 	report := Report(rows)
 	wantReport := "jack/tools  1.0  (not installed)\n" +
-		"  Warning: needs g0lite >=99, this is 0.1.0\n" +
+		"  Warning: needs g0lite >=99, this is 0.1.1\n" +
 		"  jack/library    (cannot be installed: " + wantErr + ")"
 	if report != wantReport {
 		t.Errorf("Report =\n%s\nwant:\n%s", report, wantReport)
@@ -326,7 +326,7 @@ func TestInstallUpdateAndRemove(t *testing.T) {
 		t.Errorf("Installed = %+v, %v", p, err)
 	}
 	if got := Problems(tools); !reflect.DeepEqual(got, []string{
-		"needs g0lite >=99, this is 0.1.0",
+		"needs g0lite >=99, this is 0.1.1",
 		"needs jack/library >=2, installed is 1.5",
 	}) {
 		t.Errorf("Problems(tools) = %v", got)
@@ -364,7 +364,7 @@ func TestInstallUpdateAndRemove(t *testing.T) {
 	if rec, err := Record(lib); err != nil || rec["revision"] != "ddd4444" {
 		t.Errorf("library record = %v, %v", rec, err)
 	}
-	if got := Problems(tools); !reflect.DeepEqual(got, []string{"needs g0lite >=99, this is 0.1.0"}) {
+	if got := Problems(tools); !reflect.DeepEqual(got, []string{"needs g0lite >=99, this is 0.1.1"}) {
 		t.Errorf("Problems after update = %v", got)
 	}
 

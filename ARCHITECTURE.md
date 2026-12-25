@@ -26,7 +26,7 @@ g0lite is a pure-Go, cross-platform terminal coding agent: the ideas of Agent Ze
 
 - **Module:** `github.com/k1lgor/g0lite`, Go 1.26. Entry point `cmd/g0lite/main.go` → `internal/app.Main`.
 - **Dependencies:** standard library plus `golang.org/x/sys`, `golang.org/x/text`, `golang.org/x/term` only. No Python, no WSL, no cgo at runtime.
-- **Names:** binary `g0lite`; version `0.1.0` (`internal/version`); instance home `~/.g0lite` or `G0LITE_HOME` or `--home <folder>`; config roots `.g0lite`; env `G0LITE_*`; plugins `g0lite/<name>`.
+- **Names:** binary `g0lite`; version `0.1.1` (`internal/version`); instance home `~/.g0lite` or `G0LITE_HOME` or `--home <folder>`; config roots `.g0lite`; env `G0LITE_*`; plugins `g0lite/<name>`.
 - **One chat per process lifetime.** Changing chat restarts the process (`/clear`, `/new`, `/resume`, `/reload`, `/cwd`); state tied to a chat is not reused.
 - **Scrollback only.** No full-screen interface, no mouse handling. Output, dialog and status rows are drawn around the input box in place.
 - **Closest wins.** Config roots closer to the working directory override farther ones and the bundled installation root.
@@ -37,7 +37,7 @@ The binding details live in **[AGENTS.md](AGENTS.md)**, **[internal/AGENTS.md](i
 
 ## Status
 
-g0lite **v0.1.0**. All bundled extensions and the 13 bundled plugins are implemented and compiled in; config roots can still override prompts, skills, plugin metadata and load data plugins. Bundled `plugin.json` files use the `g0lite` compatibility field and `g0lite/<plugin>` names.
+g0lite **v0.1.1**. All bundled extensions and the 13 bundled plugins are implemented and compiled in; config roots can still override prompts, skills, plugin metadata and load data plugins. Bundled `plugin.json` files use the `g0lite` compatibility field and `g0lite/<plugin>` names.
 
 - **Platforms:** Linux and native Windows are verified end to end (native Linux/macOS/Windows builds, Unix PTY + Windows ConPTY terminal tool, Windows loopback-token / Unix socket session IPC). macOS builds against the same POSIX PTY code. Other Unix targets build; their terminal backend returns an unsupported-platform error until a PTY implementation is added.
 - **Verification:** Go unit/package tests pass on Windows and Linux (Alpine); terminal integration tests pass on both (real ConPTY and real bash PTY); `go vet` is clean on both; interactive TUI, piped sessions, session forwarding, compaction/resume, `pipe`, `acp` and `subagent` were exercised end to end against a mock OpenAI-compatible server.

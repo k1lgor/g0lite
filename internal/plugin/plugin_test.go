@@ -372,7 +372,7 @@ func TestProblems(t *testing.T) {
 
 	old := found["acme/off"]
 	old.Meta = map[string]any{"version": "1.0", "g0lite": ">=99"}
-	if got := Problems(old); !reflect.DeepEqual(got, []string{"needs g0lite >=99, this is 0.1.0"}) {
+	if got := Problems(old); !reflect.DeepEqual(got, []string{"needs g0lite >=99, this is 0.1.1"}) {
 		t.Errorf("Problems(g0lite fit) = %v", got)
 	}
 

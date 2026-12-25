@@ -33,7 +33,7 @@ The Go packages behind `cmd/g0lite`, grouped by ownership, with the contracts th
 | `terminal` | Persistent shell tool: Unix PTY (bash), Windows ConPTY (PowerShell), timeouts/follow, background sessions, `/terminals`, `extensions.terminal.spawn` |
 | `paste` | Paste and clipboard markers, image parts, `extensions.agent.content` / clipboard image hooks |
 | `assets` | `go:embed` of `internal/assets/files`; `Materialize` writes/refreshes `<home>/app` |
-| `version` | `Version = "0.1.0"` |
+| `version` | `Version = "0.1.1"` |
 | `jsonv` | Ordered JSON helpers used by config/history/meta |
 | `bundled/*` | Compiled-in plugins; see [bundled/AGENTS.md](bundled/AGENTS.md) |
 

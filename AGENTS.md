@@ -48,7 +48,7 @@ Default section order: Purpose, Ownership, Local Contracts, Work Guidance, Verif
 
 - **Module:** `github.com/k1lgor/g0lite`, Go 1.26. Entry point `cmd/g0lite/main.go` → `internal/app.Main`. Repository: https://github.com/k1lgor/g0lite.
 - **Dependencies:** standard library plus `golang.org/x/sys`, `golang.org/x/text`, `golang.org/x/term` only. No Python, no WSL, no cgo at runtime.
-- **Names:** binary `g0lite`; version `0.1.0` (`internal/version`); instance home `~/.g0lite` or `G0LITE_HOME` or `--home <folder>`; config roots `.g0lite`; env `G0LITE_*`; plugins `g0lite/<name>`.
+- **Names:** binary `g0lite`; version `0.1.1` (`internal/version`); instance home `~/.g0lite` or `G0LITE_HOME` or `--home <folder>`; config roots `.g0lite`; env `G0LITE_*`; plugins `g0lite/<name>`.
 - **Bundled assets:** prompts, `g0lite_docs` skill, bundled `config.json` and bundled plugin data are embedded from `internal/assets/files` and materialized into `$G0LITE_HOME/app` at boot.
 
 ## Zen

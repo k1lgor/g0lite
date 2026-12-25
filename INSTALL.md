@@ -17,7 +17,7 @@ The script detects x64/ARM64, downloads `g0lite-windows-<arch>.exe`, verifies it
 Optional environment variables before the one-liner:
 
 ```powershell
-$env:G0LITE_VERSION = 'v0.1.0'                  # pin a release instead of latest
+$env:G0LITE_VERSION = 'v0.1.1'                  # pin a release instead of latest
 $env:G0LITE_INSTALL_DIR = 'D:\tools\g0lite'     # custom install folder
 $env:G0LITE_NO_PATH = '1'                       # do not edit user PATH
 $env:G0LITE_REPO = 'owner/repo'                 # fork or mirror
@@ -36,7 +36,7 @@ Optional environment variables:
 
 ```sh
 curl -fsSL https://github.com/k1lgor/g0lite/releases/latest/download/install.sh | \
-  G0LITE_VERSION=v0.1.0 G0LITE_INSTALL_DIR="$HOME/bin" sh
+  G0LITE_VERSION=v0.1.1 G0LITE_INSTALL_DIR="$HOME/bin" sh
 ```
 
 Supported: `G0LITE_VERSION`, `G0LITE_INSTALL_DIR`, `G0LITE_REPO` (default `k1lgor/g0lite`).

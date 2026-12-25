@@ -84,17 +84,25 @@ jobs:
           from pathlib import Path
 
           subjects = [line.strip() for line in Path("changes.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
-          categories = ["Features", "Fixes", "Tests", "CI", "Docs", "Refactoring", "Performance", "Chores", "Other"]
+          categories = [
+              "Features", "Fixes", "Bugs", "Hotfixes", "Tests", "CI", "Docs",
+              "Refactoring", "Performance", "Style", "Build", "Chores", "Reverts", "Other",
+          ]
           groups = {name: [] for name in categories}
           prefix_map = {
               "feat": "Features", "feature": "Features", "add": "Features",
-              "fix": "Fixes", "bugfix": "Fixes", "hotfix": "Fixes",
+              "fix": "Fixes",
+              "bug": "Bugs", "bugfix": "Bugs",
+              "hotfix": "Hotfixes",
               "test": "Tests", "tests": "Tests",
               "ci": "CI",
               "docs": "Docs", "doc": "Docs",
               "refactor": "Refactoring", "rename": "Refactoring",
               "perf": "Performance",
-              "chore": "Chores", "build": "Chores", "deps": "Chores",
+              "style": "Style",
+              "build": "Build", "deps": "Build",
+              "chore": "Chores",
+              "revert": "Reverts",
           }
 
           def classify(subject):
@@ -105,11 +113,15 @@ jobs:
                   text = m.group(2).strip()
                   return prefix_map.get(kind, "Other"), text
               low = text.lower()
-              if re.search(r"\b(fix|fixes|fixed|bug|bugfix|hotfix)\b", low):
+              if re.search(r"\bhotfix(es)?\b", low):
+                  return "Hotfixes", text
+              if re.search(r"\b(bug|bugs|bugfix|bugfixes)\b", low):
+                  return "Bugs", text
+              if re.search(r"\b(fix|fixes|fixed)\b", low):
                   return "Fixes", text
               if re.search(r"\b(test|tests|testing|spec|specs)\b", low):
                   return "Tests", text
-              if re.search(r"\b(ci|workflow|workflows|release|releases|github|actions)\b", low):
+              if re.search(r"\b(ci|workflow|workflows|github|actions)\b", low):
                   return "CI", text
               if re.search(r"\b(docs|doc|readme|install|installation|license|benchmark|benchmarks)\b", low):
                   return "Docs", text
@@ -117,6 +129,16 @@ jobs:
                   return "Features", text
               if re.search(r"\b(refactor|rename|cleanup|clean)\b", low):
                   return "Refactoring", text
+              if re.search(r"\b(perf|performance|speed|optimize|optimization)\b", low):
+                  return "Performance", text
+              if re.search(r"\b(style|format|formatting|lint|linting)\b", low):
+                  return "Style", text
+              if re.search(r"\b(build|deps|dependencies|dependency|vendor|package)\b", low):
+                  return "Build", text
+              if re.search(r"\b(chore|release|releases|bump|version)\b", low):
+                  return "Chores", text
+              if re.search(r"\b(revert|reverts|reverted)\b", low):
+                  return "Reverts", text
               return "Other", text
 
           for subject in subjects:
